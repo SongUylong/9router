@@ -131,6 +131,23 @@ export class BaseExecutor {
       const headers = this.buildHeaders(credentials, stream, url, model, transformedBody);
       // User per-provider override wins over registry headers (blocked names filtered at the API)
       if (providerOverrides?.headers) Object.assign(headers, providerOverrides.headers);
+      // Anthropic API-key requests must remain Claude Platform traffic even if
+      // a saved provider override or client header tries to restore the Claude
+      // Code beta identity after buildHeaders(). Promotional Max/Ultra API
+      // credits do not cover Claude Code and Anthropic otherwise reports a
+      // misleading low-credit error for a funded organization.
+      if (this.provider === "anthropic") {
+        for (const betaKey of ["anthropic-beta", "Anthropic-Beta"]) {
+          if (!headers[betaKey]) continue;
+          const filtered = headers[betaKey]
+            .split(",")
+            .map((flag) => flag.trim())
+            .filter((flag) => flag && flag !== "claude-code-20250219")
+            .join(",");
+          if (filtered) headers[betaKey] = filtered;
+          else delete headers[betaKey];
+        }
+      }
 
       if (!retryAttemptsByUrl[urlIndex]) retryAttemptsByUrl[urlIndex] = 0;
 
