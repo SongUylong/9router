@@ -18,7 +18,10 @@ export default {
     format: "claude",
     headers: {
       "anthropic-version": "2023-06-01",
-      "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
+      // Max/Ultra promotional API credits exclude Claude Code usage. Marking
+      // ordinary API-key traffic as Claude Code makes Anthropic reject an
+      // otherwise funded organization as "credit balance is too low".
+      "Anthropic-Beta": "interleaved-thinking-2025-05-14",
     },
   },
   models: [
