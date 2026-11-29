@@ -224,6 +224,16 @@ export class DefaultExecutor extends BaseExecutor {
     for (const hook of desc.hooks || []) HEADER_HOOKS[hook]?.(headers, credentials);
     applyAuth(headers, desc, credentials);
 
+    // Personal/service-account Anthropic keys may span multiple workspaces.
+    // Anthropic requires an explicit target for those keys; keep it on the
+    // connection so each account can select its own workspace safely.
+    if (this.provider === "anthropic") {
+      const workspaceId = credentials?.providerSpecificData?.workspaceId;
+      if (typeof workspaceId === "string" && /^wrkspc_[A-Za-z0-9]+$/.test(workspaceId)) {
+        headers["anthropic-workspace-id"] = workspaceId;
+      }
+    }
+
     // anthropic-compatible-* nodes serving a real Claude model sit in front of
     // Anthropic itself (a rotating multi-account proxy, a corporate gateway),
     // so the request needs the same beta flags the `claude` provider sends:

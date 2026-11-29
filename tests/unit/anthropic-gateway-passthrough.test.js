@@ -42,6 +42,24 @@ describe("DefaultExecutor.buildHeaders() forwards client anthropic-beta", () => 
     const flags = betaFlags(executor.buildHeaders({ apiKey: "k", rawHeaders: { "anthropic-beta": "safeguards-2026-09-01" } }, true, undefined, "claude-sonnet-5"));
     expect(flags).toContain("safeguards-2026-09-01");
   });
+
+  it("adds a configured Anthropic workspace ID", () => {
+    const executor = new DefaultExecutor("anthropic");
+    const headers = executor.buildHeaders({
+      apiKey: "k",
+      providerSpecificData: { workspaceId: "wrkspc_01CVohaFMtVvFB4poDocNown" },
+    }, true, undefined, "claude-opus-5-5");
+    expect(headers["anthropic-workspace-id"]).toBe("wrkspc_01CVohaFMtVvFB4poDocNown");
+  });
+
+  it("does not send malformed Anthropic workspace IDs", () => {
+    const executor = new DefaultExecutor("anthropic");
+    const headers = executor.buildHeaders({
+      apiKey: "k",
+      providerSpecificData: { workspaceId: "ff5a2fdc-8e3d-46ae-a793-6e246c073be8" },
+    }, true, undefined, "claude-opus-5-5");
+    expect(headers["anthropic-workspace-id"]).toBeUndefined();
+  });
 });
 
 describe("upstream response header forwarding", () => {
