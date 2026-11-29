@@ -257,6 +257,23 @@ export class DefaultExecutor extends BaseExecutor {
       headers["Anthropic-Beta"] = mergeAnthropicBeta(headers["Anthropic-Beta"], clientBeta);
     }
 
+    // API-key traffic is billed as Claude Platform usage, not Claude Code.
+    // Max/Ultra promotional API credits explicitly exclude Claude Code, so a
+    // forwarded client identity flag would make a funded API request fail with
+    // the misleading "credit balance is too low" response.
+    if (this.provider === "anthropic") {
+      for (const betaKey of ["anthropic-beta", "Anthropic-Beta"]) {
+        if (!headers[betaKey]) continue;
+        const filtered = headers[betaKey]
+          .split(",")
+          .map((flag) => flag.trim())
+          .filter((flag) => flag && flag !== "claude-code-20250219")
+          .join(",");
+        if (filtered) headers[betaKey] = filtered;
+        else delete headers[betaKey];
+      }
+    }
+
     // Claude OAuth: align x-claude-code-session-id with metadata.user_id.session_id if missing
     if (this.provider === "claude" && !headers["x-claude-code-session-id"]) {
       const token = credentials?.accessToken || credentials?.apiKey || "";

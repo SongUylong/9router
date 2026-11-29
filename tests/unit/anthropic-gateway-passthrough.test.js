@@ -44,6 +44,16 @@ describe("DefaultExecutor.buildHeaders() forwards client anthropic-beta", () => 
     expect(flags).not.toContain("claude-code-20250219");
   });
 
+  it("strips forwarded Claude Code identity from Anthropic API-key traffic", () => {
+    const executor = new DefaultExecutor("anthropic");
+    const flags = betaFlags(executor.buildHeaders({
+      apiKey: "k",
+      rawHeaders: { "anthropic-beta": "claude-code-20250219,safeguards-2026-09-01" },
+    }, true, undefined, "claude-opus-5-5"));
+    expect(flags).toContain("safeguards-2026-09-01");
+    expect(flags).not.toContain("claude-code-20250219");
+  });
+
   it("adds a configured Anthropic workspace ID", () => {
     const executor = new DefaultExecutor("anthropic");
     const headers = executor.buildHeaders({
