@@ -112,6 +112,11 @@ export class DefaultExecutor extends BaseExecutor {
     let transformed = this.applyJsonSchemaFallback(this.applyNousAttribution(model, body, stream, credentials));
 
     if (transformed && typeof transformed === "object") {
+      // Keep accepting the dotted 9Router display-style Claude 5.5 IDs while
+      // sending Anthropic's canonical hyphenated upstream IDs.
+      if (this.provider === "anthropic" && typeof transformed.model === "string") {
+        transformed.model = transformed.model.replace(/^(claude-(?:opus|sonnet)-5)\.5(?=$|-)/, "$1-5");
+      }
       // OpenAI-compatible upstreams (NVIDIA NIM, DeepSeek) reject `stream_options` on
       // non-streaming requests with 400 "Stream options can only be defined when stream=True".
       if (stream !== true && transformed.stream_options !== undefined && transformed.stream !== true) {

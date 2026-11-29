@@ -60,6 +60,15 @@ describe("DefaultExecutor.buildHeaders() forwards client anthropic-beta", () => 
     }, true, undefined, "claude-opus-5-5");
     expect(headers["anthropic-workspace-id"]).toBeUndefined();
   });
+
+  it("normalizes dotted Claude 5.5 IDs for Anthropic upstream", () => {
+    const executor = new DefaultExecutor("anthropic");
+    const body = executor.transformRequest("claude-opus-5.5", {
+      model: "claude-opus-5.5",
+      messages: [{ role: "user", content: "hello" }],
+    }, false, {});
+    expect(body.model).toBe("claude-opus-5-5");
+  });
 });
 
 describe("upstream response header forwarding", () => {
